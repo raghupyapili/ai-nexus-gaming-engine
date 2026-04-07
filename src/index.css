@@ -1,0 +1,181 @@
+@import "tailwindcss";
+
+@theme {
+  --color-bg-primary: #0a0a0f;
+  --color-bg-secondary: #0d1117;
+  --color-bg-elevated: #161b27;
+  --color-bg-card: #111827;
+  --color-neon-cyan: #00ffff;
+  --color-neon-magenta: #ff00ff;
+  --color-neon-green: #00ff88;
+  --color-neon-yellow: #faff00;
+  --color-neon-orange: #ff6a00;
+  --color-neon-purple: #9945ff;
+  --color-neon-blue: #0080ff;
+  --color-text-primary: #e8e8f0;
+  --color-text-muted: #6b7280;
+  --color-border-dim: rgba(0, 255, 255, 0.15);
+  --font-display: 'Orbitron', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+  --font-body: 'Inter', sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body, #root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background-color: #0a0a0f;
+  color: #e8e8f0;
+  font-family: 'Inter', sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: #0d1117; }
+::-webkit-scrollbar-thumb { background: rgba(0,255,255,0.3); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(0,255,255,0.6); }
+
+/* Neon glow animations */
+@keyframes pulse-cyan {
+  0%, 100% { box-shadow: 0 0 8px rgba(0,255,255,0.4), 0 0 20px rgba(0,255,255,0.2); }
+  50% { box-shadow: 0 0 16px rgba(0,255,255,0.7), 0 0 40px rgba(0,255,255,0.4); }
+}
+
+@keyframes pulse-magenta {
+  0%, 100% { box-shadow: 0 0 8px rgba(255,0,255,0.4), 0 0 20px rgba(255,0,255,0.2); }
+  50% { box-shadow: 0 0 16px rgba(255,0,255,0.7), 0 0 40px rgba(255,0,255,0.4); }
+}
+
+@keyframes pulse-green {
+  0%, 100% { box-shadow: 0 0 8px rgba(0,255,136,0.4), 0 0 20px rgba(0,255,136,0.2); }
+  50% { box-shadow: 0 0 16px rgba(0,255,136,0.7), 0 0 40px rgba(0,255,136,0.4); }
+}
+
+@keyframes float-up {
+  0% { opacity: 1; transform: translateY(0) scale(1); }
+  100% { opacity: 0; transform: translateY(-80px) scale(1.5); }
+}
+
+@keyframes scanline {
+  0% { transform: translateY(-100%); }
+  100% { transform: translateY(100vh); }
+}
+
+@keyframes flicker {
+  0%, 100% { opacity: 1; }
+  92% { opacity: 1; }
+  93% { opacity: 0.6; }
+  94% { opacity: 1; }
+  96% { opacity: 0.8; }
+  97% { opacity: 1; }
+}
+
+@keyframes xp-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes badge-reveal {
+  0% { transform: scale(0) rotate(-180deg); opacity: 0; }
+  60% { transform: scale(1.2) rotate(10deg); opacity: 1; }
+  100% { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+
+@keyframes slide-in-right {
+  from { transform: translateX(100%); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+
+@keyframes glow-border {
+  0%, 100% { border-color: rgba(0,255,255,0.3); }
+  50% { border-color: rgba(0,255,255,0.8); }
+}
+
+.animate-pulse-cyan { animation: pulse-cyan 2s ease-in-out infinite; }
+.animate-pulse-magenta { animation: pulse-magenta 2s ease-in-out infinite; }
+.animate-pulse-green { animation: pulse-green 2s ease-in-out infinite; }
+.animate-float-up { animation: float-up 1.5s ease-out forwards; }
+.animate-flicker { animation: flicker 4s linear infinite; }
+.animate-badge-reveal { animation: badge-reveal 0.6s cubic-bezier(0.34,1.56,0.64,1) forwards; }
+.animate-slide-in-right { animation: slide-in-right 0.4s ease-out forwards; }
+.animate-glow-border { animation: glow-border 2s ease-in-out infinite; }
+
+/* Neon text effects */
+.text-neon-cyan { color: #00ffff; text-shadow: 0 0 10px rgba(0,255,255,0.8), 0 0 30px rgba(0,255,255,0.4); }
+.text-neon-magenta { color: #ff00ff; text-shadow: 0 0 10px rgba(255,0,255,0.8), 0 0 30px rgba(255,0,255,0.4); }
+.text-neon-green { color: #00ff88; text-shadow: 0 0 10px rgba(0,255,136,0.8), 0 0 30px rgba(0,255,136,0.4); }
+.text-neon-yellow { color: #faff00; text-shadow: 0 0 10px rgba(250,255,0,0.8), 0 0 30px rgba(250,255,0,0.4); }
+.text-neon-orange { color: #ff6a00; text-shadow: 0 0 10px rgba(255,106,0,0.8), 0 0 30px rgba(255,106,0,0.4); }
+.text-neon-purple { color: #9945ff; text-shadow: 0 0 10px rgba(153,69,255,0.8), 0 0 30px rgba(153,69,255,0.4); }
+
+/* Card glow borders */
+.border-neon-cyan { border-color: rgba(0,255,255,0.4); box-shadow: 0 0 12px rgba(0,255,255,0.15), inset 0 0 12px rgba(0,255,255,0.05); }
+.border-neon-magenta { border-color: rgba(255,0,255,0.4); box-shadow: 0 0 12px rgba(255,0,255,0.15), inset 0 0 12px rgba(255,0,255,0.05); }
+.border-neon-green { border-color: rgba(0,255,136,0.4); box-shadow: 0 0 12px rgba(0,255,136,0.15), inset 0 0 12px rgba(0,255,136,0.05); }
+.border-neon-purple { border-color: rgba(153,69,255,0.4); box-shadow: 0 0 12px rgba(153,69,255,0.15), inset 0 0 12px rgba(153,69,255,0.05); }
+.border-neon-orange { border-color: rgba(255,106,0,0.4); box-shadow: 0 0 12px rgba(255,106,0,0.15), inset 0 0 12px rgba(255,106,0,0.05); }
+
+/* Grid overlay pattern */
+.bg-grid {
+  background-image:
+    linear-gradient(rgba(0,255,255,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,255,255,0.03) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+/* Scanline overlay */
+.scanlines::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    transparent,
+    transparent 2px,
+    rgba(0,0,0,0.03) 2px,
+    rgba(0,0,0,0.03) 4px
+  );
+  pointer-events: none;
+}
+
+/* Font classes */
+.font-display { font-family: 'Orbitron', sans-serif; }
+.font-mono { font-family: 'JetBrains Mono', monospace; }
+
+/* Difficulty colors */
+.difficulty-bronze { color: #cd7f32; }
+.difficulty-silver { color: #c0c0c0; }
+.difficulty-gold { color: #ffd700; }
+.difficulty-platinum { color: #e5e4e2; text-shadow: 0 0 8px rgba(229,228,226,0.6); }
+
+/* XP bar */
+.xp-bar-fill {
+  background: linear-gradient(90deg, #00ffff, #9945ff);
+  box-shadow: 0 0 8px rgba(0,255,255,0.5);
+  transition: width 1s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Holographic shimmer */
+.holographic {
+  background: linear-gradient(135deg,
+    rgba(0,255,255,0.1) 0%,
+    rgba(153,69,255,0.1) 25%,
+    rgba(255,0,255,0.1) 50%,
+    rgba(0,255,136,0.1) 75%,
+    rgba(0,255,255,0.1) 100%
+  );
+  background-size: 200% 200%;
+  animation: shimmer 4s linear infinite;
+}
+
+@keyframes shimmer {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 200% 50%; }
+}
