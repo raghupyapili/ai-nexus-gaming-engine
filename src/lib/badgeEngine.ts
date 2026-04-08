@@ -4,7 +4,7 @@ export function evaluateNewBadges(
   progress: UserProgress,
   allBadges: Badge[],
   attempt: QuestAttempt,
-  topicQuestCounts: Record<string, number>
+  topicQuestCounts: Record<string, string[]>
 ): string[] {
   const newlyEarned: string[] = []
   const earned = new Set(progress.earnedBadgeIds)
@@ -28,7 +28,7 @@ export function evaluateNewBadges(
       unlocked = progress.totalXP >= c.xp
     } else if (c.type === 'topic_quests_completed') {
       const done = progress.completedQuestIds.filter(id =>
-        (topicQuestCounts as Record<string, string[]>)[c.topicId]?.includes(id)
+        topicQuestCounts[c.topicId]?.includes(id)
       ).length
       unlocked = done >= c.count
     } else if (c.type === 'perfect_score_count') {
