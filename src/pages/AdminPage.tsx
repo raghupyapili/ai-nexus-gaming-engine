@@ -1,13 +1,13 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { v4 as uuidv4 } from 'uuid'
-import { useAdminStore, useQuestStore, useUserStore } from '../store'
+import { useAdminStore, useQuestStore, useUserStore, useResourceStore } from '../store'
 import { TOPICS, DIFFICULTY_META } from '../lib/constants'
 import { NeonCard, NeonButton, DifficultyBadge } from '../components/ui'
 import type {
   Quest, TopicId, QuestDifficulty, Question,
   MCQQuestion, ScenarioQuestion, CodeReviewQuestion, DragDropQuestion, RankingQuestion,
-  Persona, QuestionType, PersonaRelevance,
+  Persona, QuestionType, PersonaRelevance, LearningResource, ResourceType, ResourceLevel,
 } from '../types'
 
 // ─── Shared style tokens ───────────────────────────────────────────────────────
@@ -62,7 +62,7 @@ export default function AdminPage() {
   const { isAdminMode } = useAdminStore()
   const { quests, addQuest, deleteQuest, updateQuest } = useQuestStore()
   const { profile } = useUserStore()
-  const [tab, setTab] = useState<'overview' | 'create' | 'manage' | 'import'>('overview')
+  const [tab, setTab] = useState<'overview' | 'create' | 'manage' | 'import' | 'resources'>('overview')
 
   if (!isAdminMode) {
     return (
@@ -92,6 +92,7 @@ export default function AdminPage() {
             { key: 'create', label: '➕ Create Quest' },
             { key: 'manage', label: '🗂️ Manage' },
             { key: 'import', label: '📥 Import JSON' },
+            { key: 'resources', label: '📚 Resources' },
           ] as const).map(({ key, label }) => (
             <NeonButton key={key} onClick={() => setTab(key)} variant={tab === key ? 'magenta' : 'ghost'} size="sm">
               {label}
@@ -196,6 +197,9 @@ export default function AdminPage() {
       {tab === 'import' && (
         <ImportPanel onImport={(qs) => { qs.forEach(q => addQuest(q)); setTab('manage') }} />
       )}
+
+      {/* Resources */}
+      {tab === 'resources' && <ResourcesTab />}
     </div>
   )
 }
@@ -926,6 +930,167 @@ function ImportPanel({ onImport }: { onImport: (quests: Quest[]) => void }) {
           </div>
         </div>
       </NeonCard>
+    </div>
+  )
+}
+
+// ─── Resources Tab ─────────────────────────────────────────────────────────────
+function ResourcesTab() {
+  const { resources, addResource, updateResource, deleteResource } = useResourceStore()
+  const [filterTopic, setFilterTopic] = useState<string>('all')
+  const [filterLevel, setFilterLevel] = useState<string>('all')
+  const [filterType, setFilterType] = useState<string>('all')
+  const [showForm, setShowForm] = useState(false)
+
+  // New resource form state
+  const [title, setTitle] = useState('')
+  const [provider, setProvider] = useState('')
+  const [url, setUrl] = useState('')
+  const [type, setType] = useState<ResourceType>('free')
+  const [topicId, setTopicId] = useState<LearningResource['topicId']>('gen_ai')
+  const [level, setLevel] = useState<ResourceLevel>('beginner')
+  const [description, setDescription] = useState('')
+  const [duration, setDuration] = useState('')
+  const [tags, setTags] = useState('')
+
+  const filtered = resources.filter(r => {
+    if (filterTopic !== 'all' && r.topicId !== filterTopic) return false
+    if (filterLevel !== 'all' && r.level !== filterLevel) return false
+    if (filterType !== 'all' && r.type !== filterType) return false
+    return true
+  })
+
+  const handleAdd = () => {
+    if (!title || !provider || !url) return
+    const resource: LearningResource = {
+      id: uuidv4(),
+      title, provider, url, type, topicId, level, description,
+      durationHours: duration ? +duration : undefined,
+      tags: tags.split(',').map(t => t.trim()).filter(Boolean),
+      isActive: true,
+    }
+    addResource(resource)
+    setTitle(''); setProvider(''); setUrl(''); setDescription(''); setDuration(''); setTags('')
+    setShowForm(false)
+  }
+
+  const typeColor = (t: ResourceType) =>
+    t === 'free' ? { color: '#00ff88', bg: 'rgba(0,255,136,0.1)' } :
+    t === 'paid' ? { color: '#fbbf24', bg: 'rgba(251,191,36,0.1)' } :
+    { color: '#00ffff', bg: 'rgba(0,255,255,0.1)' }
+
+  const levelColor = (l: ResourceLevel) =>
+    l === 'beginner' ? '#6ee7b7' : l === 'intermediate' ? '#60a5fa' : '#c084fc'
+
+  const topicLabel = (id: string) =>
+    ({ gen_ai: '🤖 Gen AI', agent_building: '🤖 Agents', mcp: '🔌 MCP', claude_code: '💻 Claude Code', general: '🌐 General' })[id] ?? id
+
+  return (
+    <div className="space-y-4">
+      {/* Controls */}
+      <div className="flex flex-wrap items-center gap-3">
+        <select value={filterTopic} onChange={e => setFilterTopic(e.target.value)} className="bg-[#0d1117] border border-white/10 rounded-lg px-3 py-1.5 text-white font-mono text-xs focus:outline-none focus:border-cyan-400">
+          <option value="all">All Topics</option>
+          {['gen_ai', 'agent_building', 'mcp', 'claude_code', 'general'].map(t => <option key={t} value={t}>{topicLabel(t)}</option>)}
+        </select>
+        <select value={filterLevel} onChange={e => setFilterLevel(e.target.value)} className="bg-[#0d1117] border border-white/10 rounded-lg px-3 py-1.5 text-white font-mono text-xs focus:outline-none focus:border-cyan-400">
+          <option value="all">All Levels</option>
+          <option value="beginner">Beginner</option>
+          <option value="intermediate">Intermediate</option>
+          <option value="advanced">Advanced</option>
+        </select>
+        <select value={filterType} onChange={e => setFilterType(e.target.value)} className="bg-[#0d1117] border border-white/10 rounded-lg px-3 py-1.5 text-white font-mono text-xs focus:outline-none focus:border-cyan-400">
+          <option value="all">All Types</option>
+          <option value="free">Free</option>
+          <option value="paid">Paid</option>
+          <option value="freemium">Freemium</option>
+        </select>
+        <span className="text-xs text-gray-500 font-mono ml-auto">{filtered.length} resource{filtered.length !== 1 ? 's' : ''}</span>
+        <NeonButton onClick={() => setShowForm(v => !v)} variant="cyan" size="sm">
+          {showForm ? '✕ Cancel' : '➕ Add Resource'}
+        </NeonButton>
+      </div>
+
+      {/* Add form */}
+      {showForm && (
+        <NeonCard glowColor="cyan">
+          <h3 className="font-display text-sm text-cyan-300 mb-3">New Learning Resource</h3>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div><label className={lbl}>Title *</label><input value={title} onChange={e => setTitle(e.target.value)} className={inp} placeholder="Course or article title..." /></div>
+            <div><label className={lbl}>Provider *</label><input value={provider} onChange={e => setProvider(e.target.value)} className={inp} placeholder="DeepLearning.AI, Anthropic..." /></div>
+            <div className="md:col-span-2"><label className={lbl}>URL *</label><input value={url} onChange={e => setUrl(e.target.value)} className={inp} placeholder="https://..." /></div>
+            <div>
+              <label className={lbl}>Topic</label>
+              <select value={topicId} onChange={e => setTopicId(e.target.value as LearningResource['topicId'])} className={sel}>
+                {(['gen_ai', 'agent_building', 'mcp', 'claude_code', 'general'] as const).map(t => <option key={t} value={t}>{topicLabel(t)}</option>)}
+              </select>
+            </div>
+            <div>
+              <label className={lbl}>Level</label>
+              <select value={level} onChange={e => setLevel(e.target.value as ResourceLevel)} className={sel}>
+                <option value="beginner">Beginner</option>
+                <option value="intermediate">Intermediate</option>
+                <option value="advanced">Advanced</option>
+              </select>
+            </div>
+            <div>
+              <label className={lbl}>Type</label>
+              <select value={type} onChange={e => setType(e.target.value as ResourceType)} className={sel}>
+                <option value="free">Free</option>
+                <option value="paid">Paid</option>
+                <option value="freemium">Freemium</option>
+              </select>
+            </div>
+            <div><label className={lbl}>Duration (hours, optional)</label><input type="number" value={duration} onChange={e => setDuration(e.target.value)} min={0} step={0.5} className={inp} placeholder="e.g. 2.5" /></div>
+            <div className="md:col-span-2"><label className={lbl}>Description</label><textarea value={description} onChange={e => setDescription(e.target.value)} rows={2} className={`${inp} resize-none`} placeholder="Brief description..." /></div>
+            <div className="md:col-span-2"><label className={lbl}>Tags (comma-separated)</label><input value={tags} onChange={e => setTags(e.target.value)} className={inp} placeholder="rag, llm, hands-on..." /></div>
+          </div>
+          <NeonButton onClick={handleAdd} variant="cyan" size="sm" disabled={!title || !provider || !url} className="mt-3">
+            ✅ Add Resource
+          </NeonButton>
+        </NeonCard>
+      )}
+
+      {/* Resource grid */}
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+        {filtered.map(r => {
+          const tc = typeColor(r.type)
+          return (
+            <NeonCard key={r.id} glowColor="none" className={`border-white/10 ${!r.isActive ? 'opacity-50' : ''}`}>
+              <div className="flex items-start justify-between mb-2">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className="text-xs px-2 py-0.5 rounded font-mono font-bold" style={{ color: tc.color, background: tc.bg }}>{r.type.toUpperCase()}</span>
+                  <span className="text-xs font-mono" style={{ color: levelColor(r.level) }}>{r.level}</span>
+                  <span className="text-xs text-gray-500 font-mono">{topicLabel(r.topicId)}</span>
+                </div>
+                <div className="flex gap-1 ml-2 flex-shrink-0">
+                  <button onClick={() => updateResource(r.id, { isActive: !r.isActive })}
+                    className="text-xs px-1.5 py-0.5 rounded font-mono cursor-pointer"
+                    style={r.isActive ? { color: '#00ff88', background: 'rgba(0,255,136,0.08)' } : { color: '#4b5563', background: 'rgba(255,255,255,0.04)' }}>
+                    {r.isActive ? '●' : '○'}
+                  </button>
+                  {!r.id.startsWith('r_') && (
+                    <button onClick={() => deleteResource(r.id)} className="text-xs text-red-500 hover:text-red-400 cursor-pointer px-1">✕</button>
+                  )}
+                </div>
+              </div>
+              <div className="font-display text-sm text-white mb-1 leading-tight">{r.title}</div>
+              <div className="text-xs text-cyan-400 font-mono mb-2">{r.provider}</div>
+              <div className="text-xs text-gray-400 font-mono mb-3 line-clamp-2 leading-relaxed">{r.description}</div>
+              {r.durationHours && <div className="text-xs text-gray-600 font-mono mb-2">⏱ {r.durationHours}h</div>}
+              {r.tags.length > 0 && (
+                <div className="flex flex-wrap gap-1 mb-3">
+                  {r.tags.slice(0, 4).map(t => <span key={t} className="text-xs bg-white/5 text-gray-500 px-1.5 py-0.5 rounded font-mono">{t}</span>)}
+                </div>
+              )}
+              <a href={r.url} target="_blank" rel="noopener noreferrer"
+                className="text-xs text-cyan-400 hover:text-cyan-300 font-mono underline underline-offset-2">
+                Open →
+              </a>
+            </NeonCard>
+          )
+        })}
+      </div>
     </div>
   )
 }

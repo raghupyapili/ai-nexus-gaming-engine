@@ -11,6 +11,7 @@ import CodeReviewQuestion from '../components/quest/CodeReviewQuestion'
 import DragDropQuestion from '../components/quest/DragDropQuestion'
 import RankingQuestion from '../components/quest/RankingQuestion'
 import type { Question } from '../types'
+import LearningRecommendations from '../components/quest/LearningRecommendations'
 
 export default function QuestPlayerPage() {
   const { questId } = useParams<{ questId: string }>()
@@ -307,6 +308,19 @@ export default function QuestPlayerPage() {
                   )
                 })}
               </div>
+
+              {/* Diagnostic Quest: personalised learning recommendations */}
+              {quest.isDiagnostic && profile && progress && (
+                <LearningRecommendations
+                  score={pct}
+                  questId={quest.id}
+                  userId={profile.id}
+                  allAttempts={(progress.questAttempts[quest.id] ?? []).map(a => ({
+                    score: a.score,
+                    attemptedAt: a.attemptedAt,
+                  }))}
+                />
+              )}
 
               <div className="flex gap-4">
                 <NeonButton onClick={() => navigate('/quests')} variant="ghost" size="lg" className="flex-1">

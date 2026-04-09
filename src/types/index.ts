@@ -66,9 +66,28 @@ export interface Quest {
   tags: string[];
   questions: Question[];
   isActive: boolean;
+  isDiagnostic?: boolean;
   createdAt: number;
   authorId: string;
   loreText?: string;
+}
+
+// ─── Learning Resource Types ──────────────────────────────────────────────────
+export type ResourceLevel = 'beginner' | 'intermediate' | 'advanced';
+export type ResourceType = 'free' | 'paid' | 'freemium';
+
+export interface LearningResource {
+  id: string;
+  title: string;
+  provider: string;
+  url: string;
+  type: ResourceType;
+  topicId: TopicId | 'general';
+  level: ResourceLevel;
+  description: string;
+  durationHours?: number;
+  tags: string[];
+  isActive: boolean;
 }
 
 interface BaseQuestion {

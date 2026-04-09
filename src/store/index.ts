@@ -3,11 +3,15 @@ import { persist } from 'zustand/middleware'
 import type {
   UserProfile, UserProgress, Quest, Badge,
   LeaderboardEntry, LeaderboardScope, QuestAttempt,
-  QuestDraft, TopicId,
+  QuestDraft, TopicId, LearningResource,
 } from '../types'
 import { SEED_QUESTS } from '../data/quests'
+import { DIAGNOSTIC_QUEST } from '../data/diagnosticQuest'
+import { SEED_RESOURCES } from '../data/learningResources'
 import { BADGES } from '../data/badges'
 import { SEED_LEADERBOARD } from '../data/seedLeaderboard'
+
+const ALL_QUESTS = [DIAGNOSTIC_QUEST, ...SEED_QUESTS]
 import { levelFromXP } from '../lib/constants'
 import { evaluateNewBadges, updateStreak } from '../lib/badgeEngine'
 
@@ -124,13 +128,21 @@ interface QuestStore {
 export const useQuestStore = create<QuestStore>()(
   persist(
     (set, get) => ({
-      quests: SEED_QUESTS,
+      quests: ALL_QUESTS,
       addQuest: (q) => set({ quests: [...get().quests, q] }),
       updateQuest: (id, updates) =>
         set({ quests: get().quests.map(q => q.id === id ? { ...q, ...updates } : q) }),
       deleteQuest: (id) => set({ quests: get().quests.filter(q => q.id !== id) }),
     }),
-    { name: 'aige_quests' }
+    {
+      name: 'aige_quests',
+      merge: (persisted, current) => {
+        const p = persisted as Partial<QuestStore>
+        const storedIds = new Set((p.quests ?? []).map(q => q.id))
+        const missing = ALL_QUESTS.filter(q => !storedIds.has(q.id))
+        return { ...current, ...p, quests: [...missing, ...(p.quests ?? current.quests)] }
+      },
+    }
   )
 )
 
@@ -212,3 +224,75 @@ export const useAdminStore = create<AdminStore>((set) => ({
   setQuestDraft: (d) => set({ questDraft: d }),
   clearDraft: () => set({ questDraft: null }),
 }))
+
+// ─── Resource Store ───────────────────────────────────────────────────────────
+interface ClickLogEntry {
+  resourceId: string
+  userId: string
+  clickedAt: number
+  questScore?: number
+}
+
+interface ResourceStore {
+  resources: LearningResource[]
+  clickLog: ClickLogEntry[]
+  addResource: (r: LearningResource) => void
+  updateResource: (id: string, updates: Partial<LearningResource>) => void
+  deleteResource: (id: string) => void
+  logClick: (resourceId: string, userId: string, questScore?: number) => void
+}
+
+export const useResourceStore = create<ResourceStore>()(
+  persist(
+    (set, get) => ({
+      resources: SEED_RESOURCES,
+      clickLog: [],
+      addResource: (r) => set({ resources: [...get().resources, r] }),
+      updateResource: (id, updates) =>
+        set({ resources: get().resources.map(r => r.id === id ? { ...r, ...updates } : r) }),
+      deleteResource: (id) => set({ resources: get().resources.filter(r => r.id !== id) }),
+      logClick: (resourceId, userId, questScore) =>
+        set({
+          clickLog: [
+            ...get().clickLog,
+            { resourceId, userId, clickedAt: Date.now(), questScore },
+          ],
+        }),
+    }),
+    {
+      name: 'aige_resources',
+      merge: (persisted, current) => {
+        const p = persisted as Partial<ResourceStore>
+        const storedIds = new Set((p.resources ?? []).map(r => r.id))
+        const missing = SEED_RESOURCES.filter(r => !storedIds.has(r.id))
+        return { ...current, ...p, resources: [...missing, ...(p.resources ?? current.resources)] }
+      },
+    }
+  )
+)
+
+// ─── Super Admin Store ────────────────────────────────────────────────────────
+interface SuperAdminStore {
+  isSuperAdmin: boolean
+  unlock: (password: string) => boolean
+  lock: () => void
+}
+
+const SUPER_ADMIN_PASSWORD = 'nexus_ops_2024'
+
+export const useSuperAdminStore = create<SuperAdminStore>()(
+  persist(
+    (set) => ({
+      isSuperAdmin: false,
+      unlock: (password) => {
+        if (password === SUPER_ADMIN_PASSWORD) {
+          set({ isSuperAdmin: true })
+          return true
+        }
+        return false
+      },
+      lock: () => set({ isSuperAdmin: false }),
+    }),
+    { name: 'aige_superadmin' }
+  )
+)
