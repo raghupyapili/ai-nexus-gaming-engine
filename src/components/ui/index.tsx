@@ -41,7 +41,7 @@ export function NeonCard({ children, className, glowColor = 'cyan', onClick, hov
 // ─── NeonButton ───────────────────────────────────────────────────────────────
 interface NeonButtonProps {
   children: React.ReactNode
-  onClick?: () => void
+  onClick?: React.MouseEventHandler<HTMLButtonElement>
   variant?: 'cyan' | 'magenta' | 'green' | 'ghost' | 'danger'
   size?: 'sm' | 'md' | 'lg'
   disabled?: boolean

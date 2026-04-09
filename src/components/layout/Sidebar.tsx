@@ -1,5 +1,5 @@
 import { NavLink } from 'react-router-dom'
-import { useUserStore, useUIStore, useAdminStore } from '../../store'
+import { useUserStore, useUIStore, useAdminStore, useSuperAdminStore } from '../../store'
 import { Avatar, LevelRing, XPBar } from '../ui'
 import { levelFromXP, xpForLevel, xpForNextLevel, getLevelTitle } from '../../lib/constants'
 import { cn } from '../ui'
@@ -16,6 +16,7 @@ export default function Sidebar() {
   const { profile, progress } = useUserStore()
   const { sidebarCollapsed, toggleSidebar } = useUIStore()
   const { isAdminMode } = useAdminStore()
+  const { isSuperAdmin } = useSuperAdminStore()
 
   if (!profile || !progress) return null
 
@@ -82,6 +83,23 @@ export default function Sidebar() {
             {!sidebarCollapsed && <span>{item.label}</span>}
           </NavLink>
         ))}
+        {isSuperAdmin && (
+          <NavLink
+            to="/superadmin"
+            className={({ isActive }) =>
+              cn(
+                'flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-mono transition-all duration-150',
+                isActive
+                  ? 'bg-amber-400/10 text-amber-300 border border-amber-400/30'
+                  : 'text-gray-400 hover:text-amber-300 hover:bg-amber-500/5',
+                sidebarCollapsed && 'justify-center px-2'
+              )
+            }
+          >
+            <span className="text-base">⚡</span>
+            {!sidebarCollapsed && <span>Ops Center</span>}
+          </NavLink>
+        )}
         {isAdminMode && (
           <NavLink
             to="/admin"

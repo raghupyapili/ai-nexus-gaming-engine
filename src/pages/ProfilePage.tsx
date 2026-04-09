@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { useUserStore, useAdminStore } from '../store'
+import { useUserStore, useAdminStore, useSuperAdminStore } from '../store'
 import { BADGES } from '../data/badges'
 import { TOPICS, levelFromXP, xpForLevel, xpForNextLevel, getLevelTitle, PERSONA_LABELS, RARITY_META } from '../lib/constants'
 import { Avatar, LevelRing, XPBar, NeonCard, NeonButton, DifficultyBadge } from '../components/ui'
@@ -10,8 +10,11 @@ export default function ProfilePage() {
   const navigate = useNavigate()
   const { profile, progress, resetProfile } = useUserStore()
   const { isAdminMode, toggleAdminMode } = useAdminStore()
+  const { isSuperAdmin, unlock: unlockSuperAdmin, lock: lockSuperAdmin } = useSuperAdminStore()
   const [adminPw, setAdminPw] = useState('')
   const [adminError, setAdminError] = useState(false)
+  const [superPw, setSuperPw] = useState('')
+  const [superError, setSuperError] = useState(false)
   const [showReset, setShowReset] = useState(false)
 
   if (!profile || !progress) return null
@@ -38,6 +41,12 @@ export default function ProfilePage() {
     const ok = toggleAdminMode(adminPw)
     if (!ok) setAdminError(true)
     else { setAdminError(false); setAdminPw('') }
+  }
+
+  const handleSuperAdminLogin = () => {
+    const ok = unlockSuperAdmin(superPw)
+    if (!ok) setSuperError(true)
+    else { setSuperError(false); setSuperPw('') }
   }
 
   return (
@@ -241,6 +250,33 @@ export default function ProfilePage() {
                 </div>
               )}
               {adminError && <div className="text-xs text-red-400 font-mono">Incorrect password</div>}
+
+              {/* Super Admin */}
+              <div className="border-t border-white/10 pt-3">
+                <div className="text-xs text-amber-500/60 font-mono mb-2 tracking-wider uppercase">Super Admin</div>
+                {!isSuperAdmin ? (
+                  <div className="space-y-1.5">
+                    <div className="flex gap-2">
+                      <input
+                        type="password"
+                        placeholder="Super Admin password..."
+                        value={superPw}
+                        onChange={e => { setSuperPw(e.target.value); setSuperError(false) }}
+                        className="flex-1 bg-black/40 border border-white/10 rounded-lg px-3 py-2 text-white font-mono text-sm focus:outline-none focus:border-amber-400 placeholder-gray-600"
+                        onKeyDown={e => e.key === 'Enter' && handleSuperAdminLogin()}
+                      />
+                      <NeonButton onClick={handleSuperAdminLogin} variant="ghost" size="sm">⚡ Nexus</NeonButton>
+                    </div>
+                    {superError && <div className="text-xs text-red-400 font-mono">Incorrect password</div>}
+                  </div>
+                ) : (
+                  <div className="flex items-center gap-2 text-xs font-mono text-amber-400">
+                    <span>⚡ Nexus Ops active</span>
+                    <NeonButton onClick={() => navigate('/superadmin')} variant="ghost" size="sm">Open →</NeonButton>
+                    <NeonButton onClick={lockSuperAdmin} variant="danger" size="sm">Lock</NeonButton>
+                  </div>
+                )}
+              </div>
 
               <div className="border-t border-white/10 pt-3">
                 {!showReset ? (

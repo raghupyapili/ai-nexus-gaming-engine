@@ -8,6 +8,7 @@ import LeaderboardPage from './pages/LeaderboardPage'
 import ProfilePage from './pages/ProfilePage'
 import LearningPathPage from './pages/LearningPathPage'
 import AdminPage from './pages/AdminPage'
+import SuperAdminPage from './pages/SuperAdminPage'
 
 export default function App() {
   return (
@@ -26,6 +27,7 @@ export default function App() {
           <Route path="/profile" element={<ProfilePage />} />
           <Route path="/path" element={<LearningPathPage />} />
           <Route path="/admin" element={<AdminPage />} />
+          <Route path="/superadmin" element={<SuperAdminPage />} />
         </Route>
 
         <Route path="*" element={<Navigate to="/dashboard" replace />} />
